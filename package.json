@@ -1,0 +1,52 @@
+{
+	"name": "strawpoll-sdk",
+	"version": "0.1.0",
+	"description": "The official StrawPoll API client for JavaScript and TypeScript: create polls, read results, list responses and verify webhooks.",
+	"license": "MIT",
+	"author": {
+		"name": "Gregor Krambs Internet GmbH & Co. KG",
+		"email": "support@strawpoll.com",
+		"url": "https://strawpoll.com"
+	},
+	"homepage": "https://strawpoll.com/docs/api",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/strawpoll-com/strawpoll-js.git"
+	},
+	"bugs": "https://github.com/strawpoll-com/strawpoll-js/issues",
+	"keywords": [
+		"strawpoll",
+		"poll",
+		"polls",
+		"survey",
+		"voting",
+		"api",
+		"sdk"
+	],
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		}
+	},
+	"files": [
+		"dist",
+		"README.md",
+		"LICENSE"
+	],
+	"sideEffects": false,
+	"engines": {
+		"node": ">=18"
+	},
+	"scripts": {
+		"build": "rm -rf dist && tsc -p tsconfig.json",
+		"test": "npm run build && node --test test/*.test.mjs",
+		"prepublishOnly": "npm test"
+	},
+	"devDependencies": {
+		"typescript": "^6.0.3"
+	}
+}
