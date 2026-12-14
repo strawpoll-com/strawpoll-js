@@ -59,6 +59,7 @@ export async function verifyWebhook(
 	const timestamp = header(headers, 'x-strawpoll-timestamp');
 	const signature = header(headers, 'x-strawpoll-signature');
 	if (!secret || !delivery || !timestamp || !signature) return false;
+	if (!/^\d{1,12}$/.test(timestamp)) return false;
 	const tolerance = options.tolerance ?? 300;
 	const now = options.now ?? Math.floor(Date.now() / 1000);
 	if (tolerance > 0 && Math.abs(now - Number(timestamp)) > tolerance) return false;

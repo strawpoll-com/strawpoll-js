@@ -1,0 +1,35 @@
+# Publishes strawpoll-sdk to npm when a release is published on GitHub. npm trusts this workflow
+# through trusted publishing (strawpoll-com/strawpoll-js, publish.yml, environment npm), so no
+# token is stored here, and npm adds provenance on its own. Set the version in package.json and
+# VERSION in src/client.ts first; the release tag is v<version>, like v0.1.1.
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/strawpoll-sdk
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@latest
+      - name: Check the tag matches both versions
+        run: |
+          version=$(node -p "require('./package.json').version")
+          test "${GITHUB_REF_NAME}" = "v${version}" || { echo "Tag ${GITHUB_REF_NAME} is not v${version}"; exit 1; }
+          grep -q "VERSION = '${version}'" src/client.ts || { echo "src/client.ts VERSION is not ${version}"; exit 1; }
+      - run: npm ci
+      # prepublishOnly builds and runs the tests.
+      - run: npm publish --access public

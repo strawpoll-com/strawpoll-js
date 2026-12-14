@@ -68,13 +68,30 @@ function readEnv(name: string) {
 	return process?.env?.[name];
 }
 
+const SAFE_POLL_ID = /^[A-Za-z0-9_-]+$/;
+const MAX_RETRY_AFTER_SECONDS = 60;
+
 /** A poll's id from its id or any of its links, like https://strawpoll.com/r/w8Jq3KdN/results. */
 export function pollId(idOrUrl: string) {
 	const text = String(idOrUrl ?? '').trim();
 	const match = text.match(
 		/^https?:\/\/[^/]+(?:\/[a-z]{2})?\/(?:r|forms|polls|embed)\/([A-Za-z0-9_-]+)/i
 	);
-	return match ? match[1] : text;
+	const candidate = match ? match[1] : text;
+	if (!SAFE_POLL_ID.test(candidate)) {
+		throw new Error(`Invalid StrawPoll poll ID: ${JSON.stringify(idOrUrl)}`);
+	}
+	return candidate;
+}
+
+function validatedBaseUrl(raw: string) {
+	const url = new URL(raw.replace(/\/+$/, ''));
+	const isLocal =
+		url.hostname === 'localhost' || url.hostname === '127.0.0.1' || url.hostname === '[::1]';
+	if (url.protocol !== 'https:' && !(url.protocol === 'http:' && isLocal)) {
+		throw new Error('baseUrl must use https:// (or http://localhost for local testing).');
+	}
+	return url.toString().replace(/\/+$/, '');
 }
 
 /**
@@ -106,7 +123,7 @@ export class StrawPoll {
 			: apiKey
 				? { 'x-api-key': apiKey }
 				: {};
-		this.baseUrl = (options.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, '');
+		this.baseUrl = validatedBaseUrl(options.baseUrl ?? DEFAULT_BASE_URL);
 		this.timeout = options.timeout ?? 30_000;
 		this.maxRetries = Math.max(0, options.maxRetries ?? 2);
 		const fetcher = options.fetch ?? globalThis.fetch;
@@ -135,6 +152,7 @@ export class StrawPoll {
 					method,
 					headers,
 					body: body === undefined ? undefined : JSON.stringify(body),
+					redirect: 'error',
 					signal: AbortSignal.timeout(this.timeout)
 				});
 			} catch (cause) {
@@ -166,7 +184,11 @@ export class StrawPoll {
 				(response.status === 429 && error.code !== 'daily_limit') ||
 				(response.status >= 500 && method === 'GET');
 			if (retryable && attempt < this.maxRetries) {
-				await sleep(retryAfter !== null ? retryAfter * 1000 : 1000 * 2 ** attempt);
+				const delaySec =
+					retryAfter !== null
+						? Math.min(Math.max(0, retryAfter), MAX_RETRY_AFTER_SECONDS)
+						: 2 ** attempt;
+				await sleep(delaySec * 1000);
 				continue;
 			}
 			throw new StrawPollError(error.error ?? `The StrawPoll API answered ${response.status}.`, {
