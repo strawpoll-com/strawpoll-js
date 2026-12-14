@@ -13,7 +13,7 @@ import type {
 	RateLimit
 } from './types.js';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 export const DEFAULT_BASE_URL = 'https://strawpoll.com/api/v4';
 
 export type ClientOptions = {

@@ -1,6 +1,6 @@
 {
 	"name": "strawpoll-sdk",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "The official StrawPoll API client for JavaScript and TypeScript: create polls, read results, list responses and verify webhooks.",
 	"license": "MIT",
 	"author": {
