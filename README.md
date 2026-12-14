@@ -1,6 +1,6 @@
 # StrawPoll SDK for JavaScript and TypeScript
 
-The official client for the [StrawPoll API](https://strawpoll.com/docs/api): create polls, read their results, list responses and check webhook signatures. No dependencies; runs in Node 18+, Deno, Bun, Cloudflare Workers and other runtimes with `fetch`.
+The official client for the [StrawPoll API](https://strawpoll.com/docs/api): create polls, read their results, list responses and check webhook signatures. No dependencies; runs in Node 20+, Deno, Bun, Cloudflare Workers and other runtimes with `fetch`.
 
 ```sh
 npm install strawpoll-sdk
